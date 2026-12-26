@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lodit</title>
+    <link rel="stylesheet" href="navbar.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="shopping.js" defer></script>
+</head>
+<body>
+    <header class="navbar">
+        <div class="logo">LODIT</div>
+        <div class="icons">
+            <a class="fa-solid fa-bag-shopping" id="bagbutton"><span id="bagCount">0</span></a>
+            <a class="fa-regular fa-user" id="userButton"></a>
+            <a class="fa-solid fa-magnifying-glass"></a>
+            <a style="font-size:30px;cursor:pointer" onclick="openNav()">☰</a>
+        </div>
+    </header>
+    <nav id="mySidenav" class="sidenav">
+        <ul>
+            <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">&times;</a>
+            <li><a href="#about">About</a></li>
+            <li><a href="#skirts">Skirts</a></li>
+            <li><a href="#jackets">Jackets</a></li>
+            <li><a href="#sweaters">Sweaters</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </nav>
+    <main>
+        <section id="about">
+            <div class="hero-text">
+                <h1>Modesty, rooted in nature</h1>
+                <p>Elegant and authentic pieces for hijabi women.</p>
+                <a class="collection" href="#skirts">Discover the collection</a>
+            </div>
+        </section>
+
+        <section id="skirts" class="category">
+            <h2>Skirts</h2>
+            <div class="products" data-category="skirts"></div>
+        </section>
+
+        <section id="jackets" class="category">
+            <h2>Jackets</h2>
+            <div class="products" data-category="jackets"></div>
+        </section>
+
+        <section id="sweaters" class="category">
+            <h2>Sweaters</h2>
+            <div class="products" data-category="sweaters"></div>
+        </section>
+
+        <section id="contact" class="category">
+            <h2>Contact</h2>
+            <p>Email: your-email@example.com</p>
+        </section>
+    </main>
+    <div id="bag" hidden>
+        <div class="bag-top">
+             <h2>Your shopping bag</h2>
+             <button id="closebag">×</button>
+        </div>
+        <ul id="bagList"></ul>
+        <p>Total: <span id="bagTotal">0</span> DT</p>
+        <button class="checkout" id="checkout">CHECKOUT</button>
+        <form id="orderForm" hidden>
+            <input id="customerName" placeholder="Your name" required>
+            <input id="customerPhone" type="tel" placeholder="Phone number" required>
+            <input id="customerAddress" placeholder="Address" required>
+            <small>Create an account and get 5% off your first item</small>
+            <small>Payment on delivery</small>
+            <button class="checkout">SEND ORDER</button>
+        </form>
+    </div>
+<div id="rolePanel" hidden>
+    <h2>Who are you?</h2>
+    <button id="customerButton">I am a customer</button>
+    <button id="adminButton">I am the admin</button>
+</div>  
+<form id="loginPanel" hidden>
+    <button type="button" id="closeLogin">×</button>
+    <h2>LODIT</h2>
+    <input type="email" id="email" placeholder="Email" required>
+    <input type="password" id="password" placeholder="Mot de passe" minlength="6" required>
+    <button>Log in</button>
+    <button type="button" id="signupButton">Create account</button>
+</form>
+</body>
+</html>

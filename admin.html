@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lodit - Account</title>
+    <style>
+    body {
+        max-width: 900px;
+        margin: auto;
+        padding: 30px 20px;
+        font-family: Arial, sans-serif;
+        background: url("burgendybackground.jpg");
+        background-size: cover;
+        background-repeat: no-repeat;
+        background-position: center;
+        background-attachment: fixed;
+        color: #f7f1e6;
+    }
+    a { color: #e8d9a8; text-decoration: none; margin-right: 16px; }
+    h1 { font-family: Georgia, serif; font-size: 38px; letter-spacing: 6px; text-align: center; }
+
+    button, input, select {
+        box-sizing: border-box;
+        padding: 12px 20px;
+        border-radius: 30px;
+        border: 1px solid #e8d9a8;
+        font-size: 14px;
+    }
+    button { background: #1f1c11; color: #e8d9a8; cursor: pointer; transition: 0.3s; }
+    button:hover { background: #e8d9a8; color: #1f1c11; }
+    #logout { float: right; }
+
+    nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin: 24px 0; }
+    nav button:focus { background: #e8d9a8; color: #1f1c11; }
+
+    /* white cards */
+    #addForm, #items li, #myOrders li, #accounts ul {
+        background: #faf6ef;
+        color: #1f1c11;
+        border-radius: 14px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    #addForm { display: flex; flex-direction: column; gap: 14px; max-width: 380px; margin: auto; padding: 28px; }
+    #addForm input, #addForm select { border-color: #d5cbb5; background: white; }
+    ul { list-style: none; padding: 0; }
+    #items li { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 16px; margin-bottom: 12px; }
+    #items img { width: 60px; height: 78px; object-fit: cover; border-radius: 8px; }
+    #items button { border-color: #350D0B; color:#350D0B; padding: 8px 16px; }
+    #items button:first-of-type { margin-left: auto; }
+    #items button:hover { background: #350D0B; color: white; }
+
+    #myOrders li { padding: 16px; margin-bottom: 12px; line-height: 1.6; }
+    #accounts h3 { color: #e8d9a8; margin: 28px 0 8px; }
+    #accounts ul { padding: 6px 18px; }
+    #accounts li { padding: 12px 0; border-bottom: 1px solid #e5dcc8; line-height: 1.6; }
+    #accounts li:last-child { border: none; }
+    #addForm button {
+    background: linear-gradient(135deg, #f1e3b5, #d9bd78);
+    color: #2a0a0a;
+    border: none;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+#addForm button{
+    background: linear-gradient(135deg, #7a1f26, #4a0e14);
+    color: #fff6e0;
+}
+
+/* Remove / Restore: burgundy */
+#items button {
+    background: #6b1620;
+    color: #fff6e0;
+    border: 1px solid #6b1620;
+    font-weight: bold;
+}
+
+/* Discount: cream with gold border */
+#items button:last-of-type {
+    background: transparent;
+    color: #7a5a12;
+    border: 2px solid #c9a75a;
+}
+
+#items button {
+    color: #fff6e0;
+    background: #2b2716;
+    border-color: #2b2716;
+}
+
+/* small lift on every button */
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+}
+/* Orders: text on the left, button on the right */
+#accounts li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+#accounts li button {
+    flex-shrink: 0;
+    margin: 0;
+    background: #6b1620;
+    color: #fff6e0;
+    border: none;
+}
+
+/* On phones: button under the text */
+@media (max-width: 600px) {
+    #accounts li { flex-direction: column; align-items: flex-start; gap: 10px; }
+}
+</style>
+</head>
+<body>
+    <a href="shopping.html">Back to shop</a>
+    <button id="logout">Log out</button>
+
+    <!-- what a customer sees -->
+    <section id="customer" hidden>
+        <h1>My orders</h1>
+        <ul id="myOrders"></ul>
+    </section>
+
+    <!-- what the admin sees -->
+    <section id="admin" hidden>
+        <h1>ADMIN</h1>
+        <nav>
+            <button data-show="add">Add items</button>
+            <button data-show="remove">Remove items</button>
+            <button data-show="people">Accounts &amp; orders</button>
+        </nav>
+
+        <div id="add" class="tab">
+            <form id="addForm">
+                <select id="category">
+                    <option value="skirts">Skirts</option>
+                    <option value="jackets">Jackets</option>
+                    <option value="sweaters">Sweaters</option>
+                </select>
+                <input id="name" placeholder="Name" required>
+                <input id="price" type="number" min="0" step="0.1" placeholder="Price (DT)" required>
+                <input id="photo" type="file" accept="image/*" required>
+                <button>Add item</button>
+            </form>
+        </div>
+
+        <div id="remove" class="tab" hidden>
+            <ul id="items"></ul>
+        </div>
+
+        <div id="people" class="tab" hidden>
+            <div id="accounts"></div>
+        </div>
+    </section>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+    const db = supabase.createClient("https://mjadinxkqjbbqehnmxgy.supabase.co", "sb_publishable_eaP19M_7CU4Jv575qrW3Ow_q6Aap6E5");
+    const ADMIN = "khadijaabid.edu@gmail.com";
+    const byId = id => document.getElementById(id);
+
+    // add one line of text to a list
+    function addLine(list, text) {
+        const li = document.createElement("li");
+        li.textContent = text;
+        list.appendChild(li);
+        return li;
+    }
+    const orderText = o => [o.name, o.phone, o.address, o.items, o.total + " DT"].join(" | ");
+
+    async function start() {
+        const { data: { session } } = await db.auth.getSession();
+        if (!session) return location.href = "shopping.html";
+
+        const { data: orders, error } = await db.from("orders").select("*").order("id", { ascending: false });
+        if (error) return alert(error.message);
+
+        if (session.user.email !== ADMIN) {
+           byId("customer").hidden = false;
+           showMyOrders(orders, session.user.id);
+           return;
+        }
+        byId("admin").hidden = false;
+        showItems();
+        showAccounts(orders);
+    }
+
+    // the three buttons
+    document.querySelectorAll("[data-show]").forEach(function (button) {
+        button.onclick = function () {
+            document.querySelectorAll(".tab").forEach(tab => tab.hidden = tab.id !== button.dataset.show);
+        };
+    });
+
+    // ADD: upload the photo, then save the item
+    byId("addForm").onsubmit = async function (event) {
+        event.preventDefault();
+        const button = this.querySelector("button");
+        button.disabled = true;
+
+        const file = byId("photo").files[0];
+        const fileName = Date.now() + "." + file.name.split(".").pop();
+        let { error } = await db.storage.from("photos").upload(fileName, file);
+
+        if (!error) {
+            const { data } = db.storage.from("photos").getPublicUrl(fileName);
+            ({ error } = await db.from("products").insert({
+                category: byId("category").value,
+                name: byId("name").value,
+                price: Number(byId("price").value),
+                image: data.publicUrl
+            }));
+        }
+
+        button.disabled = false;
+        if (error) return alert(error.message);
+        this.reset();
+        alert("Item added");
+        showItems();
+    };
+
+    // REMOVE: list the items with a button each
+    async function showAccounts(orders) {
+    const { data: users, error } = await db.rpc("get_accounts");
+    if (error) return alert(error.message);
+
+    const list = document.createElement("ul");
+    byId("accounts").appendChild(list);
+
+    const waiting = orders
+        .filter(o => !o.delivered_at)
+        .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));  // oldest first
+
+    waiting.forEach(function (o) {
+        const user = users.find(u => u.id === o.user_id);
+        const li = addLine(list, new Date(o.created_at).toLocaleString() + " | " +
+            (user ? user.email : "no account") + " | " + orderText(o) + " ");
+
+        const button = document.createElement("button");
+        button.textContent = "Delivered";
+        button.onclick = async function () {
+            const { error } = await db.from("orders")
+                .update({ delivered_at: new Date().toISOString() }).eq("id", o.id);
+            if (error) return alert(error.message);
+            li.remove();
+        };
+        li.appendChild(button);
+    });
+    if (!waiting.length) addLine(list, "No orders waiting");
+}
+function showMyOrders(orders, userId) {
+    const seen = JSON.parse(localStorage.getItem("seen-" + userId) || "[]");
+    const delivered = orders.filter(o => o.delivered_at).map(o => o.id);
+
+    if (delivered.some(id => !seen.includes(id))) {      // something new
+        const note = document.createElement("p");
+        note.className = "notice";
+        note.textContent = "🔔 Your order has been delivered!";
+        byId("myOrders").before(note);
+        localStorage.setItem("seen-" + userId, JSON.stringify(delivered));
+    }
+    orders.forEach(o => addLine(byId("myOrders"),
+        (o.delivered_at ? "✅ Delivered" : "⏳ Being prepared") + " | " + orderText(o)));
+    if (!orders.length) addLine(byId("myOrders"), "No orders yet");
+}
+    async function showItems() {
+        const { data, error } = await db.from("products").select("*").order("id");
+        if (error) return alert(error.message);
+        byId("items").textContent = "";
+
+        data.forEach(function (item) {
+            const li = addLine(byId("items"), "");
+            const img = document.createElement("img");
+            img.src = item.image;
+
+            // save a change, then redraw the list
+            async function change(values) {
+                const { error } = await db.from("products").update(values).eq("id", item.id);
+                if (error) return alert(error.message);
+                showItems();
+            }
+
+            const button = document.createElement("button");
+            button.textContent = item.removed ? "Restore" : "Remove";
+            button.onclick = () => change({ removed: !item.removed });
+
+            const sale = document.createElement("button");
+            sale.textContent = "Discount";
+            sale.onclick = function () {
+                const answer = prompt("Discount in % (0 = no discount)");
+                if (answer === null) return;
+                const percent = Number(answer);
+                if (!(percent >= 0 && percent < 100)) return alert("Type a number from 0 to 99");
+                const original = item.old_price || item.price;
+                change({
+                    price: Math.round(original * (1 - percent / 100)),
+                    old_price: percent === 0 ? null : original
+                });
+            };
+
+            const before = item.old_price ? " (was " + item.old_price + " DT)" : "";
+            const label = item.removed ? " (removed)" : "";
+            li.append(img, item.name + " - " + item.price + " DT" + before + label + " ", button, " ", sale);
+        });
+    }
+    byId("logout").onclick = async function () {
+        await db.auth.signOut();
+        location.href = "shopping.html";
+    };
+
+    start();
+    </script>
+</body>
+</html>
